@@ -37,6 +37,8 @@ month,requests,finance_received,payouts_done,escalations,escalations_per_100
 - malformed_support_ids: 0
 - malformed_finance_ids: 0
 - malformed_escalation_ids: 19
+- agent_disagreements: 0
+- route_disagreements: 0
 - completed_amount_gaps: 50
 - unexplained_completed_gaps: 0
 - handoff_mean_days: 2.48

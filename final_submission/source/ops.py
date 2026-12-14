@@ -90,6 +90,15 @@ def analyze(path=WORKBOOK):
         b = _representative(fr, "Processed On_dt")
         support_status = norm_text(a["Status"]) if a is not None else ""
         finance_status = norm_text(b["Payout Status"]) if b is not None else ""
+        support_agent = norm_text(a["Agent"]) if a is not None else ""
+        finance_agent = norm_text(b["Agent Name"]) if b is not None else ""
+        escalation_agent = norm_text(er["Agent / Team"].dropna().iloc[0]) if len(er) and er["Agent / Team"].notna().any() else ""
+        support_route = norm_route(a["Route"]) if a is not None else ""
+        finance_route = norm_route(b["Sector"]) if b is not None else ""
+        escalation_route_match = re.search(r"\b[A-Z]{3}\s*[-/]\s*[A-Z]{3}\b", " ".join(er["Complaint"].dropna().astype(str)), re.I)
+        escalation_route = norm_route(escalation_route_match.group()) if escalation_route_match else ""
+        agent_disagreement = bool(support_agent and finance_agent and support_agent != finance_agent)
+        route_disagreement = bool(support_route and finance_route and support_route != finance_route)
         request_date = a["Request Date_dt"] if a is not None else pd.NaT
         received_date = b["Received On_dt"] if b is not None else pd.NaT
         processed_date = b["Processed On_dt"] if b is not None else pd.NaT
@@ -145,7 +154,7 @@ def analyze(path=WORKBOOK):
         elif conflict: team, action = "Support + Finance", "Resolve duplicate/conflicting rows against source evidence."
         elif finance_status == "refund done": team, action = "Support", "Confirm agent notification and investigate any remaining complaint."
         else: team, action = "Support + Finance", "Validate eligibility and current lifecycle state."
-        case = dict(id=ident, state=state, support_count=len(sr), finance_count=len(fr), escalation_count=len(er), open_escalations=len(open_esc), support_status=support_status, finance_status=finance_status, request_date=request_date, received_date=received_date, processed_date=processed_date, amount_requested=amount, amount_paid=paid, deduction=deduction, amount_gap=amount_gap, amount_unexplained=amount_unexplained, closed_unpaid=closed_unpaid, duplicate=duplicate, conflict=conflict, age_days=age, pending_age_days=pending_age, priority_score=score, priority="Critical" if score >= 70 else "High" if score >= 40 else "Medium" if score >= 20 else "Low", reason_codes=", ".join(components), score_components=components, evidence=f"Support rows {len(sr)} ({support_status or 'missing'}); Finance rows {len(fr)} ({finance_status or 'missing'}); escalation rows {len(er)} ({len(open_esc)} open)", human_review_required=bool(score or state!="MATCHED_SETTLED"), responsible_team=team, next_action=action, support_rows=sr.drop(columns=[c for c in sr if c.endswith('_dt')]).to_dict("records"), finance_rows=fr.drop(columns=[c for c in fr if c.endswith('_dt')]).to_dict("records"), escalation_rows=er.drop(columns=[c for c in er if c.endswith('_dt')]).to_dict("records"))
+        case = dict(id=ident, state=state, support_count=len(sr), finance_count=len(fr), escalation_count=len(er), open_escalations=len(open_esc), support_status=support_status, finance_status=finance_status, support_agent_normalized=support_agent, finance_agent_normalized=finance_agent, escalation_agent_normalized=escalation_agent, agent_normalized=support_agent or finance_agent or escalation_agent, support_route_normalized=support_route, finance_route_normalized=finance_route, escalation_route_normalized=escalation_route, route_normalized=support_route or finance_route or escalation_route, agent_disagreement=agent_disagreement, route_disagreement=route_disagreement, request_date=request_date, received_date=received_date, processed_date=processed_date, amount_requested=amount, amount_paid=paid, deduction=deduction, amount_gap=amount_gap, amount_unexplained=amount_unexplained, closed_unpaid=closed_unpaid, duplicate=duplicate, conflict=conflict, age_days=age, pending_age_days=pending_age, priority_score=score, priority="Critical" if score >= 70 else "High" if score >= 40 else "Medium" if score >= 20 else "Low", reason_codes=", ".join(components), score_components=components, evidence=f"Support rows {len(sr)} ({support_status or 'missing'}); Finance rows {len(fr)} ({finance_status or 'missing'}); escalation rows {len(er)} ({len(open_esc)} open)", human_review_required=bool(score or state!="MATCHED_SETTLED"), responsible_team=team, next_action=action, support_rows=sr.drop(columns=[c for c in sr if c.endswith('_dt')]).to_dict("records"), finance_rows=fr.drop(columns=[c for c in fr if c.endswith('_dt')]).to_dict("records"), escalation_rows=er.drop(columns=[c for c in er if c.endswith('_dt')]).to_dict("records"))
         case["safe_reply"] = safe_reply(case)
         cases.append(case)
     c = pd.DataFrame(cases)
@@ -159,6 +168,7 @@ def analyze(path=WORKBOOK):
         "closed_without_completed_payout":int(c.closed_unpaid.sum()), "pending_payout":int((c.finance_status=="pending payout").sum()), "open_escalations":int((e.Status.map(norm_text)=="open").sum()),
         "duplicate_support_ids":int((s.groupby("id").size()>1).sum()), "duplicate_finance_ids":int((f.groupby("id").size()>1).sum()), "exact_duplicate_support_rows":int(raw["Support_Tracker"].duplicated().sum()), "exact_duplicate_finance_rows":int(raw["Finance_Tracker"].duplicated().sum()),
         "malformed_support_ids":int(s.id.isna().sum()), "malformed_finance_ids":int(f.id.isna().sum()), "malformed_escalation_ids":int(e.id.isna().sum()),
+        "agent_disagreements":int(c.agent_disagreement.sum()), "route_disagreements":int(c.route_disagreement.sum()),
         "completed_amount_gaps":int(((c.finance_status=="refund done")&c.amount_gap).sum()), "unexplained_completed_gaps":int(c.amount_unexplained.sum()),
     }
     matched = c[(c.support_count>0)&(c.finance_count>0)]

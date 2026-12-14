@@ -6,7 +6,7 @@
 
 | Check | Exact command | Result |
 |---|---|---|
-| Unit, workbook integration, malformed/duplicate fixture and seven-view Streamlit smoke tests | `python -m pytest -q` | **6 passed in 32.28s** (final source run). |
+| Unit, workbook integration, malformed/duplicate fixture and seven-view Streamlit smoke tests | `python -m pytest -q` | **6 passed in 38.11s** (final source run). |
 | Metric export | `python analyze.py` | Completed; wrote `analysis_outputs/` CSV, JSON and trace. |
 | PDF generation | `python make_pdf.py` | Completed; generated updated PDF. |
 | PDF page count | PyMuPDF / pypdf page read | **3 pages**. |
@@ -29,6 +29,7 @@
 | Pending payout / open escalation rows | 58 / 85 | At snapshot. |
 | Support duplicate IDs / exact duplicate rows | 22 / 12 | Duplicate normalized IDs / whole identical rows. |
 | Finance duplicate IDs / exact duplicate rows | 9 / 0 | Revised suffix normalized to same ID. |
+| Agent / route disagreements after normalization | 0 / 0 | Case and whitespace normalized; original values remain available. |
 | Handoff mean | 2.48 calendar days, n=664 | Matched cases with request and received dates. |
 | End-to-end processed mean | 6.26 calendar days, n=571 | Matched completed cases with request and processed dates. |
 | Pending payout median age | 3 days | Finance received date to snapshot. |

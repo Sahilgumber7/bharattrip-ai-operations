@@ -61,6 +61,7 @@ elif view==views[3]:
     ident=st.selectbox("Ticket",cases.id.tolist(),index=cases.id.tolist().index("RF-1098")); item=cases[cases.id==ident].iloc[0]
     a,b,c=st.columns(3);a.markdown(f"**State**  \n`{item.state}`");b.metric("Priority",f"{item.priority} · {item.priority_score}");c.metric("Open escalations",item.open_escalations)
     st.write("**Why flagged:**",item.reason_codes or "No score components")
+    st.write("**Normalized agent / route:**",item.agent_normalized or "unknown","/",item.route_normalized or "unknown")
     st.write("**Likely failure mode (inferred):**",item.state.replace("_"," ").lower())
     st.write("**Next step:**",item.next_action)
     st.write("**Safe agent draft:**",item.safe_reply)
@@ -74,6 +75,7 @@ elif view==views[3]:
     st.dataframe(pd.DataFrame(events).sort_values("date") if events else pd.DataFrame(columns=["date","event"]),hide_index=True,use_container_width=True)
     if item.closed_unpaid:st.error("Support says Closed; Finance has no completed payout evidence.")
     if item.conflict:st.warning("Duplicate rows disagree. Resolve against original transaction before quoting an amount.")
+    if item.agent_disagreement or item.route_disagreement:st.warning("Agent or route differs between trackers after normalization. Check the raw rows before linking or communicating.")
     x,y,z=st.tabs(["Support raw rows","Finance raw rows","Escalation raw rows"])
     with x:st.dataframe(pd.DataFrame(item.support_rows),use_container_width=True)
     with y:st.dataframe(pd.DataFrame(item.finance_rows),use_container_width=True)

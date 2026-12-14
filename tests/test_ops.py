@@ -23,6 +23,8 @@ def test_workbook_contract_and_reconciliation():
     assert s["duplicate_support_ids"]==22 and s["exact_duplicate_support_rows"]==12
     assert s["malformed_escalation_ids"]==19
     assert set(cases[cases.state=="UNLOGGED_SHADOW_CASE"].id)>={"RF-1098","RF-1099"}
+    assert cases.set_index("id").loc["RF-1098","agent_normalized"]=="nomad travel"
+    assert cases.set_index("id").loc["RF-1098","route_normalized"]=="BLR-MAA"
     assert set(cases[cases.conflict].id)>={"RF-1041","RF-1368","RF-1435"}
     assert int(monthly[monthly.month=="2026-06"].escalations.iloc[0])==75
 
