@@ -12,6 +12,7 @@
 | PDF page count | PyMuPDF / pypdf page read | **3 pages**. |
 | PDF visual inspection | Rendered all pages to `final_submission/pdf_review/page_*.png` and viewed each image | Readable, no clipped content or overflow. |
 | Browser capture | Local Streamlit + headless Chromium/Playwright | Captured five app views in `final_submission/screenshots/`. |
+| Repository branch | `git ls-remote origin refs/heads/upgraded-submission-dec-2026` and HTTP GET of branch URL | Remote branch exists; GitHub URL returned HTTP 200. |
 
 ## Reproduced metrics
 
@@ -58,3 +59,5 @@ The 50 completed amount gaps in the selected representative rows are arithmetica
 ## Residual limits
 
 No live bank settlement, message-delivery, policy, SLA or role-authority logs were supplied. The app is read-only and locally runnable. Scores order human review and are not claims of causality or authorization to move money. The status-update breach metric has no baseline; the proposed pilot must instrument it first.
+
+**Deployment:** The repository has a `vercel.json` for the old static HTML view, but no established Streamlit deployment configuration. No hosted app is claimed or linked. The verified GitHub branch and runnable ZIP are the prototype deliverables.
