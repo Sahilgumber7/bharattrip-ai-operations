@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/"final_submission"
 SRC=OUT/"source"
-FILES=["app.py","ops.py","analyze.py","make_pdf.py","capture_screenshots.py","requirements.txt","requirements-dev.txt","pytest.ini","README.md","DEMO_WALKTHROUGH.md","PROMPT_HISTORY.md","PROMPT_HISTORY_ORIGINAL.md","VERIFICATION_REPORT.md","CHANGELOG_UPGRADE.md","BharatTrip_Refund_Data.xlsx","tests/test_ops.py","tests/test_app.py","analysis_outputs/metrics.json","analysis_outputs/monthly_metrics.csv","analysis_outputs/canonical_cases.csv","analysis_outputs/trace.md"]
-TOP=["README.md","PROMPT_HISTORY.md","PROMPT_HISTORY_ORIGINAL.md","FINAL_SUBMISSION_EMAIL.md","VERIFICATION_REPORT.md","CHANGELOG_UPGRADE.md","DEMO_WALKTHROUGH.md"]
+FILES=["app.py","ops.py","analyze.py","make_pdf.py","capture_screenshots.py","requirements.txt","requirements-dev.txt","pytest.ini","README.md","DEMO_WALKTHROUGH.md","PROMPT_HISTORY.md","PROMPT_HISTORY_ORIGINAL.md","UPGRADE_MASTER_PROMPT.md","VERIFICATION_REPORT.md","CHANGELOG_UPGRADE.md","BharatTrip_Refund_Data.xlsx","tests/test_ops.py","tests/test_app.py","analysis_outputs/metrics.json","analysis_outputs/monthly_metrics.csv","analysis_outputs/canonical_cases.csv","analysis_outputs/trace.md"]
+TOP=["README.md","PROMPT_HISTORY.md","PROMPT_HISTORY_ORIGINAL.md","UPGRADE_MASTER_PROMPT.md","FINAL_SUBMISSION_EMAIL.md","VERIFICATION_REPORT.md","CHANGELOG_UPGRADE.md","DEMO_WALKTHROUGH.md"]
 
 def sha(path):
     h=hashlib.sha256()

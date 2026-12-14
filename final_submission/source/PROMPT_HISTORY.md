@@ -1,6 +1,6 @@
 # AI prompt history — upgraded submission
 
-This log distinguishes recovered material from the current upgrade. It does not reconstruct unseen chats. The full original prompt diary is preserved verbatim in [`PROMPT_HISTORY_ORIGINAL.md`](PROMPT_HISTORY_ORIGINAL.md). The active upgrade used one user master prompt and one user correction; subsequent coding and verification were tool actions, not fabricated chat prompts.
+This log distinguishes recovered material from the current upgrade. It does not reconstruct unseen chats. The full original prompt diary is preserved verbatim in [`PROMPT_HISTORY_ORIGINAL.md`](PROMPT_HISTORY_ORIGINAL.md). The complete upgrade master prompt is copied into [`UPGRADE_MASTER_PROMPT.md`](UPGRADE_MASTER_PROMPT.md). The active upgrade used one user master prompt and one user correction; subsequent coding and verification were tool actions, not fabricated chat prompts.
 
 ## 1. Prompts recovered from the original submission
 
@@ -67,7 +67,7 @@ The prompt supplied the GitHub repository URL, original deliverables, workbook s
 
 > At completion, print: 1. What was built. 2. The verified final metrics. 3. Corrections made to the original analysis. 4. Test results. 5. PDF page count and visual inspection status. 6. Exact final file paths. 7. Git branch and commit hashes. 8. Deployment status and URL, if verified. 9. Anything I must manually review before sending. go
 
-The passages above are **exact excerpts**, in the original order, with omitted sections indicated by the section summaries and ellipses. They are not falsely presented as a complete verbatim transcript. The full user message remains in the session transcript.
+The passages above are **exact excerpts**, in the original order, with omitted sections indicated by the section summaries and ellipses. The complete master prompt is included in `UPGRADE_MASTER_PROMPT.md`.
 
 ## 3. Actual follow-up prompt during this upgrade
 
