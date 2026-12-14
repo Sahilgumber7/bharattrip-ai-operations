@@ -1,102 +1,64 @@
-# BharatTrip AI Operations Associate — Take-Home Submission
+# BharatTrip Refund Operations Control Tower
 
-This repository contains the complete submission package for the **BharatTrip AI Operations Associate Take-Home Screening Task**.
+Prepared by Sahil Gumber. This is a **read-only assessment prototype** on the supplied **synthetic, anonymised** workbook, whose stated snapshot is **30 June 2026**. It neither executes payouts nor sends communications.
 
----
-
-## ⚡ Run
-
-Place `BharatTrip_Refund_Data.xlsx` in the same folder, then run:
+## One-line view
 
 ```bash
-python run.py
+pip install -r requirements.txt && streamlit run app.py
 ```
 
-### Options:
-- **Terminal Reconciler & Intake Agent Test:**
-  ```bash
-  python run.py
-  ```
-- **Modern Executive HTML Web App (Recommended):**
-  Simply double-click [`index.html`](index.html) to open directly in any browser (Chrome, Edge, Safari), or launch a local web server:
-  ```bash
-  python run.py --web
-  ```
-- **Interactive Streamlit Copilot:**
-  ```bash
-  streamlit run app.py
-  ```
+On PowerShell, run the two commands separately. Open the local URL printed by Streamlit. The workbook is bundled as `BharatTrip_Refund_Data.xlsx`; keep it beside `ops.py`.
 
----
+## What to demo
 
-## 📦 Submission Deliverables Inventory
+1. **Executive Overview:** compare unique Support requests, completed Finance payout events and escalation rows. February escalation logging had not begun.
+2. **Reconciliation Workbench:** filter normalized cases and export an action queue.
+3. **Action Queue:** inspect additive reason codes and evidence. Scores only set review order.
+4. **Case Investigation:** open `RF-1098`, then `RF-1041`. The first is escalation-only; the second has conflicting Support amounts. Raw rows remain visible.
+5. **Omnichannel Intake:** paste the Nomad Hinglish message. The parser finds route and uncertainty, proposes a local intake key and drafts an acknowledgement without a payout promise.
+6. **Operations Copilot:** ask “Why is RF-1098 at risk?” or “What are the oldest pending payouts?” It uses local query templates and requires no API key.
+7. **Data Quality & Operating Model:** inspect normalization, duplicates, metric definitions and the proposed state machine.
 
-| Deliverable | File / Location | Description |
-| :--- | :--- | :--- |
-| **1. Official 3-Page Write-up (PDF)** | [`BharatTrip_AI_Operations_WriteUp.pdf`](BharatTrip_AI_Operations_WriteUp.pdf) | Concise, executive-ready 3-page PDF covering Problem Definition, Deep-Dive Analysis, Target Solution, Prototype Justification, and 30-Day Measurement Scorecard. |
-| **2. Working AI Prototype** | [`app.py`](app.py) & [`run.py`](run.py) | Full-stack Python application featuring cross-tracker reconciliation, approval bottleneck detection, and an AI Omnichannel Intake Agent. |
-| **3. AI Prompt History** | [`PROMPT_HISTORY.md`](PROMPT_HISTORY.md) | Chronological log of actual prompts used with AI tools across data analysis, problem diagnosis, solution architecture, and prototype engineering. |
+## Reproduce and test
 
----
-
-## 🔍 Key Empirical Findings from the Operational Data
-
-1. **The Volume Invariance Paradox:**  
-   Monthly refund request intake remained flat (~145/month: Feb 150, Mar 146, Apr 145, May 147, Jun 144). The problem is **not** a surge in workload volume or an understaffing issue.
-2. **The June Escalation Explosion (+150% MoM):**  
-   Escalations surged from 30 in May to **75 in June** (a 52.1% escalation rate).
-3. **The Silent June Approval Freeze:**  
-   Prior to June, month-end pending payouts were 0. In June, **58 payouts stalled in `Pending Payout` status** (47% of June Finance intake). Primary approver *N. Iyer* recorded zero sign-offs after June 13, and *R. Menon* stopped June 12. No delegation failover existed, silently halting disbursements.
-4. **Disconnected Trackers & Dropped Handoffs:**  
-   **69 tickets** logged in Support were marked `"Closed"` without Finance having any record of them, directly triggering 32 customer escalations (*"Ticket closed, Finance has no record"* / *"Marked complete on Support side"*).
-5. **The Unlogged "Shadow Channel" Leak:**  
-   Real cases from the brief (**RF-1098** Nomad Travel WhatsApp, **RF-1099** Peak Journeys Email) exist **only in the Escalations tab**. They were acknowledged verbally by Support without issuing a ticket reference, causing agents to chase for weeks in the dark.
-6. **Deduction Transparency & Amount Gaps:**  
-   There are 53 gaps among completed payouts where requested amount exceeded paid amount. Standard cancellation deductions explain 556 of 571 matched payouts (including 50 of the 53 gap cases), leaving only 3 true unexplained discrepancies (RF-1041, RF-1368, RF-1435).
-
----
-
-## 🏗️ Target Operating Model (Zero-Headcount Constraint)
-
-```
-[Agent Channels: WhatsApp / Email / Portal]
-       │
-       ▼
-[AI Omnichannel Intake Agent] ──> Auto-extracts Route/Agent, assigns canonical RF-ID, calculates standard deductions
-       │
-       ▼
-[Single Source of Truth (SSOT)] ──> Deterministic State Machine:
-  1. REQUEST_CAPTURED ──> 2. ELIGIBILITY_VERIFIED ──> 3. FINANCE_QUEUED ──> 4. PAYOUT_APPROVED ──> 5. SETTLED
-       │
-       ├──> Unified Two-Way Sync (Support & Finance views share same underlying database)
-       ├──> Automated Webhooks to Agents on State Changes (Eliminates status chasing)
-       └──> Automated Batch Approvals for Routine Payouts (≤ INR 25,000)
+```bash
+python analyze.py
+python make_pdf.py
+python -m pytest -q
 ```
 
-### Strategic Trade-Off Summary:
-* **Automate:** Omnichannel ticket creation, cancellation deduction calculation, proactive customer notifications, and cross-tracker reconciliation.
-* **Keep Manual:** High-value refunds (> INR 25,000), disputed fare waivers (airline bankruptcy/medical), and key account partner escalations.
+`analysis_outputs/metrics.json`, `monthly_metrics.csv`, `canonical_cases.csv` and `trace.md` are generated from the workbook. `make_pdf.py` uses the same analysis function. Developer test dependencies are in `requirements-dev.txt`.
 
----
+## Architecture
 
-## 🎯 30-Day Measurement Scorecard
+`ops.py` validates workbook sheets and columns, normalizes IDs and dates, creates one case per valid RF reference, preserves every raw source row, calculates evidence-based exceptions and additive priority components, and powers safe reply/intake/copilot functions. `app.py` provides the seven read-only views. `analyze.py` exports reproducible metrics. `make_pdf.py` builds the executive brief. No LLM, cloud endpoint or secret is required; “copilot” means grounded local query templates, not free-form generative reasoning.
 
-* **Primary Metric — Refund Escalation Rate:**  
-  $$\text{Escalation Rate} = \frac{\text{Monthly Escalations}}{\text{Total Refund Requests}} \times 100$$
-  * *Baseline (June 2026):* **52.1%** (75 escalations on 144 requests)
-  * *30-Day Target:* **≤ 8.0%** (≤ 12 escalations)
-  * *60-Day Target:* **≤ 3.0%**
-* **Secondary Metric — Reconciliation & Handoff Lag:**  
-  * *Baseline:* **2.47 days average handoff lag** (total turnaround lag is **6.23 days**, with 69 tickets dropped)
-  * *30-Day Target:* **< 15 minutes** (Real-time SSOT queue sync)
-  * *Turnaround SLA:* Payout execution reduced from 25+ days to **≤ 48 hours**
+## Metric definitions
 
----
+- **Canonical cases:** union of valid normalized RF IDs across Support, Finance and Escalations. Unlinked escalation rows are counted in data quality, not assigned an invented ID.
+- **Support-only / Finance-only:** valid IDs in just one of those two sheets. An escalation may also exist.
+- **Closed without completed payout:** normalized Support status `Closed` and no Finance `Refund Done`. This includes Support-only cases and cases with another Finance status.
+- **Current payout backlog:** unique cases with Finance status `Pending Payout` at the snapshot. This is a state count, not proof of approval delay.
+- **Escalations per 100 requests:** escalation rows raised in a calendar month divided by unique Support IDs whose request date falls in that month, ×100. This is an event ratio, not a share of cases escalated. February is not comparable because logging began in March.
+- **Payout events:** unique Finance IDs with `Refund Done` grouped by `Processed On` month; they are not the same intake cohort as Support requests.
+- **Handoff / end-to-end lag:** calendar days from Support Request Date to Finance Received On / Processed On among matched cases with usable dates. Missing handoffs and unpaid cases are excluded from means.
+- **Ageing:** calendar days from recorded date to the 30 June 2026 snapshot, never today's date.
 
-## 💻 Prototype Architecture
+## Data dictionary and quality rules
 
-* [`app.py`](app.py): Interactive Streamlit UI featuring Executive Ops Dashboard, Cross-Tracker Reconciler, and AI Omnichannel Intake Playground.
-* [`reconciler.py`](reconciler.py): Core data processing engine performing fuzzy ID normalization, outer join reconciliation, and anomaly classification.
-* [`ai_intake_agent.py`](ai_intake_agent.py): Natural language processing agent that ingests messy bilingual/Hinglish messages, scores urgency, and generates instant proactive replies.
-* [`generate_pdf.py`](generate_pdf.py): Script generating the exact 3-page publication PDF using ReportLab.
+| Source | Key fields | Meaning in prototype |
+|---|---|---|
+| Support_Tracker | Ticket ID, Agent, Route, Refund Amount, Request Date, Status, Notes | Request and agent-facing state; `Closed` does not prove payout. |
+| Finance_Tracker | Ref No, Amount Paid, Deduction, Received On, Processed On, Payout Status, Approved By | Finance state and monetary evidence; `Refund Done` supports a payout claim only with amount and processed date. |
+| Escalations | Related Ticket / Ref, Raised On, Complaint, Status, Resolved On | Complaint events; rows without linkable RF remain unassigned. |
 
+IDs normalize whitespace, `RF 1079`, `RF1079` and `(revised)` suffixes. Status and names trim whitespace and fold case; routes uppercase and standardize slashes; dates parse day-first. Conflicting duplicate source rows are retained and flagged. The representative row supports sorting and display, but conflicting financial amounts require review.
+
+## Limits and assumptions
+
+The workbook's `Read_Me` says there is no refund policy or SLA in circulation. The prior INR 25,000 auto-approval threshold therefore has no evidentiary basis and is removed. A proposed one-business-day handoff acknowledgement and two-business-day verified status update are pilot assumptions requiring approval. There is no bank settlement reference, message-delivery log, sign-off authority map or live system access. Approver activity is an observed pattern only. The data cannot establish absence, fault or causality. Ten Support IDs have conflicting duplicate amounts; 19 escalation rows lack a linkable RF. The supplied workbook is included solely for this assessment package.
+
+## Package and history
+
+The original submission remains in Git history. `README_ORIGINAL.md`, `PROMPT_HISTORY_ORIGINAL.md`, `legacy_app.py` and the original PDF/ZIP preserve key original artifacts. The updated package is under `final_submission/`, with screenshots, verification report, manifest, checksums and a draft email. The ZIP contains the runnable source and workbook.
