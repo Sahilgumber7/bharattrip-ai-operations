@@ -6,14 +6,14 @@
 
 | Check | Exact command | Result |
 |---|---|---|
-| Unit, integration and seven-view Streamlit smoke tests | `python -m pytest -q` | **5 passed in 35.46s** (final run). |
+| Unit, workbook integration, malformed/duplicate fixture and seven-view Streamlit smoke tests | `python -m pytest -q` | **6 passed in 32.28s** (final source run). |
 | Metric export | `python analyze.py` | Completed; wrote `analysis_outputs/` CSV, JSON and trace. |
 | PDF generation | `python make_pdf.py` | Completed; generated updated PDF. |
 | PDF page count | PyMuPDF / pypdf page read | **3 pages**. |
 | PDF visual inspection | Rendered all pages to `final_submission/pdf_review/page_*.png` and viewed each image | Readable, no clipped content or overflow. |
 | Browser capture | Local Streamlit + headless Chromium/Playwright | Captured five app views in `final_submission/screenshots/`. |
 | Repository branch | `git ls-remote origin refs/heads/upgraded-submission-dec-2026` and HTTP GET of branch URL | Remote branch exists; GitHub URL returned HTTP 200. |
-| Portable ZIP smoke test | Extract ZIP to a temporary directory, run `python -m pytest -q` inside extracted `source/` | **5 passed in 33.44s**; ZIP integrity check returned no error. |
+| Portable ZIP smoke test | Extract ZIP to a temporary directory, run `python -m pytest -q` inside extracted `source/` | **6 passed** on clean extraction; ZIP integrity check returned no error. |
 
 ## Reproduced metrics
 

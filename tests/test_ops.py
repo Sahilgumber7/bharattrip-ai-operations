@@ -1,5 +1,5 @@
 import pandas as pd
-from ops import analyze, load, norm_id, norm_route, norm_text, parse_date, parse_intake, safe_reply
+from ops import SHEETS, analyze, load, norm_id, norm_route, norm_text, parse_date, parse_intake, safe_reply
 
 
 def test_normalization_and_malformed():
@@ -50,3 +50,26 @@ def test_intake_does_not_invent_reference_or_amount():
     inferred=parse_intake("Peak Journeys cancelled DEL-DXB last week; any refund update?", "")
     assert inferred["agent"]=="Peak Journeys"
     assert "request date is relative/unverified" in inferred["missing_or_uncertain"]
+
+
+def test_reconciliation_handles_conflict_and_shadow_fixture(tmp_path):
+    path=tmp_path/"fixture.xlsx"
+    support=pd.DataFrame([
+        {"Ticket ID":" RF 1 ","Status":"Closed ","Refund Amount (INR)":1000,"Request Date":"01-06-2026"},
+        {"Ticket ID":"RF-0001","Status":"Closed","Refund Amount (INR)":900,"Request Date":"01-06-2026"},
+        {"Ticket ID":"RF-0002","Status":"Closed","Refund Amount (INR)":500,"Request Date":"bad date"},
+    ]).reindex(columns=SHEETS["Support_Tracker"])
+    finance=pd.DataFrame([{"Ref No":"RF-0001 (revised)","Payout Status":"Pending Payout","Received On":"03-06-2026"}]).reindex(columns=SHEETS["Finance_Tracker"])
+    escalations=pd.DataFrame([{"Related Ticket / Ref":"RF-0003","Status":"Open","Raised On":"04-06-2026"}]).reindex(columns=SHEETS["Escalations"])
+    with pd.ExcelWriter(path) as writer:
+        pd.DataFrame({"note":["fixture"]}).to_excel(writer,sheet_name="Read_Me",index=False)
+        support.to_excel(writer,sheet_name="Support_Tracker",index=False)
+        finance.to_excel(writer,sheet_name="Finance_Tracker",index=False)
+        escalations.to_excel(writer,sheet_name="Escalations",index=False)
+    cases,_,summary,_=analyze(path)
+    assert summary["canonical_cases"]==3
+    assert summary["closed_without_completed_payout"]==2
+    assert cases.set_index("id").loc["RF-0001","state"]=="DUPLICATE_OR_CONFLICT"
+    assert cases.set_index("id").loc["RF-0002","state"]=="SUPPORT_ONLY"
+    assert cases.set_index("id").loc["RF-0003","state"]=="UNLOGGED_SHADOW_CASE"
+    assert "CONFLICTING_ROWS" in cases.set_index("id").loc["RF-0001","score_components"]
