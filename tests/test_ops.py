@@ -47,3 +47,6 @@ def test_intake_does_not_invent_reference_or_amount():
     assert result["manual_review"]
     assert "reference" in result["missing_or_uncertain"]
     assert "payout date" in result["acknowledgement"]
+    inferred=parse_intake("Peak Journeys cancelled DEL-DXB last week; any refund update?", "")
+    assert inferred["agent"]=="Peak Journeys"
+    assert "request date is relative/unverified" in inferred["missing_or_uncertain"]

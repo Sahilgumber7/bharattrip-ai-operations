@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -167,16 +168,23 @@ def analyze(path=WORKBOOK):
     return c, monthly, summary, raw
 
 
+@lru_cache(maxsize=1)
+def _known_agents():
+    return tuple(sorted(pd.read_excel(WORKBOOK, sheet_name="Support_Tracker")["Agent"].dropna().astype(str).str.strip().unique(), key=len, reverse=True))
+
+
 def parse_intake(message, sender="", channel="WhatsApp"):
     text = message.strip()
+    agent = sender.strip() or next((name for name in _known_agents() if name.casefold() in text.casefold()), "")
     route = re.search(r"\b([A-Z]{3})\s*[-/]\s*([A-Z]{3})\b", text, re.I)
     ref = re.search(r"\bRF\s*[- ]?\s*\d+\b", text, re.I)
     date = re.search(r"\b(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|last week|pichle hafte|2 hafte|two weeks)\b", text, re.I)
     ident = norm_id(ref.group()) if ref else None
-    proposed = ident or "INTAKE-" + hashlib.sha256((sender+"|"+text).encode()).hexdigest()[:8].upper()
+    proposed = ident or "INTAKE-" + hashlib.sha256((agent+"|"+text).encode()).hexdigest()[:8].upper()
     issue = "amount dispute" if re.search(r"deduction|short payment|kam amount|less than",text,re.I) else "status follow-up" if re.search(r"kya hua|status|update|waiting|kab|not received|nahi mila|hafte",text,re.I) else "refund request / unclear"
-    missing = [field for field, value in [("agent",sender),("route",route),("reference",ident),("request date",date)] if not value]
-    return {"proposed_id":proposed,"agent":sender or None,"route":norm_route(route.group()) if route else None,"reference":ident,"date_phrase":date.group() if date else None,"issue":issue,"channel":channel,"missing_or_uncertain":missing,"manual_review":bool(missing) or issue=="amount dispute","acknowledgement":f"We received your refund message{f' about {ident}' if ident else ''}. We are checking the details and will share a verified update. No payout date is confirmed.","raw_message":text}
+    missing = [field for field, value in [("agent",agent),("route",route),("reference",ident),("request date",date)] if not value]
+    if date and not re.match(r"\d",date.group()):missing.append("request date is relative/unverified")
+    return {"proposed_id":proposed,"agent":agent or None,"route":norm_route(route.group()) if route else None,"reference":ident,"date_phrase":date.group() if date else None,"issue":issue,"channel":channel,"missing_or_uncertain":missing,"manual_review":bool(missing) or issue=="amount dispute","acknowledgement":f"We received your refund message{f' about {ident}' if ident else ''}. We are checking the details and will share a verified update. No payout date is confirmed.","raw_message":text}
 
 
 def copilot(question, cases, monthly):
