@@ -65,7 +65,7 @@ The 50 completed amount gaps in the selected representative rows are arithmetica
 
 No live bank settlement, message-delivery, policy, SLA or role-authority logs were supplied. The app is read-only and locally runnable. Scores order human review and are not claims of causality or authorization to move money. The status-update breach metric has no baseline; the proposed pilot must instrument it first.
 
-**Deployment:** Streamlit Community Cloud required account sign-in, and the Vercel CLI reported logged out. The old temporary Vercel URL serves the prior HTML. A read-only static mirror of the updated analysis was published through GitHub Pages at `https://sahilgumber7.github.io/bharattrip-ai-operations/`; it does not run Streamlit. The full Streamlit app remains runnable from the ZIP and branch.
+**Deployment:** The updated read-only static mirror was deployed to the existing Vercel project `snappy-onyx-6xkz0nt` (deployment `dpl_8AX2Ht7gxBLUFAdvfcZrZaLCbPEM`). Its production URL, `https://snappy-onyx-6xkz0nt-sahilgumber7s-projects.vercel.app/`, loaded without Vercel authentication in a fresh Chromium context; RF-1098 investigation worked and `data.json` returned HTTP 200. The old `snappy-onyx-6xkz0nt.tmp.now` address still serves the prior HTML; Vercel denied the attempted alias change, so that address is excluded from the email. GitHub Pages remains a verified fallback at `https://sahilgumber7.github.io/bharattrip-ai-operations/`. Both hosted views are static, read-only mirrors; the full Streamlit app runs from the ZIP and branch.
 
 ## Safety audit
 
