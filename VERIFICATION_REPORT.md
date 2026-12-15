@@ -15,7 +15,7 @@
 | Static browser demo | `python build_live_demo.py` then `python verify_live_demo.py` | 759 cases generated; **7 core browser assertions passed, 0 page errors** in a fresh Chromium context. |
 | Public reviewer journey | Fresh Chromium context with no signed-in session | GitHub Pages loaded and RF-1098 investigation worked; branch, PDF, ZIP, prompt history and screenshot URLs each returned HTTP 200 without authentication. |
 | Repository branch | `git ls-remote origin refs/heads/upgraded-submission-dec-2026` and HTTP GET of branch URL | Remote branch exists; GitHub URL returned HTTP 200. |
-| Portable ZIP smoke test | Extract ZIP to a temporary directory, run `python -m pytest -q` inside extracted `source/` | **6 passed** on clean extraction; ZIP integrity check returned no error. |
+| Portable ZIP smoke test | Extract ZIP to a temporary directory, run `python -m pytest -q` inside extracted `source/` | An earlier package passed all 6 tests. The latest extracted-ZIP run timed out after 90 seconds on this machine; no pass is claimed for that run. ZIP integrity and SHA-256 checks passed. |
 
 ## Reproduced metrics
 

@@ -2,7 +2,7 @@
 
 All paths are relative to `final_submission/`. The ZIP contains `source/` and screenshots; the top-level PDF and email draft are separate deliverables.
 
-- `BharatTrip_AI_Operations_Updated_Submission.zip` (991,628 bytes)
+- `BharatTrip_AI_Operations_Updated_Submission.zip` (991,682 bytes)
 - `BharatTrip_AI_Operations_Updated_WriteUp.pdf` (8,408 bytes)
 - `CHANGELOG_UPGRADE.md` (1,743 bytes)
 - `DEMO_WALKTHROUGH.md` (793 bytes)
@@ -43,7 +43,7 @@ All paths are relative to `final_submission/`. The ZIP contains `source/` and sc
 - `source/tests/test_app.py` (455 bytes)
 - `source/tests/test_ops.py` (4,310 bytes)
 - `source/UPGRADE_MASTER_PROMPT.md` (14,345 bytes)
-- `source/VERIFICATION_REPORT.md` (6,875 bytes)
+- `source/VERIFICATION_REPORT.md` (6,988 bytes)
 - `source/verify_live_demo.py` (2,338 bytes)
 - `UPGRADE_MASTER_PROMPT.md` (14,345 bytes)
-- `VERIFICATION_REPORT.md` (6,875 bytes)
+- `VERIFICATION_REPORT.md` (6,988 bytes)
