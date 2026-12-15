@@ -10,6 +10,8 @@ pip install -r requirements.txt && streamlit run app.py
 
 On PowerShell, run the two commands separately. Open the local URL printed by Streamlit. The workbook is bundled as `BharatTrip_Refund_Data.xlsx`; keep it beside `ops.py`.
 
+The `docs/` folder is a read-only static mirror built from the same analysis function for public browser review. It does not run Streamlit or connect to operational systems. Regenerate it with `python build_live_demo.py`; verify it locally with `python verify_live_demo.py` after installing `requirements-dev.txt`.
+
 ## What to demo
 
 1. **Executive Overview:** compare unique Support requests, completed Finance payout events and escalation rows. February escalation logging had not begun.
@@ -40,7 +42,7 @@ python -m pytest -q
 - **Support-only / Finance-only:** valid IDs in just one of those two sheets. An escalation may also exist.
 - **Closed without completed payout:** normalized Support status `Closed` and no Finance `Refund Done`. This includes Support-only cases and cases with another Finance status.
 - **Current payout backlog:** unique cases with Finance status `Pending Payout` at the snapshot. This is a state count, not proof of approval delay.
-- **Escalations per 100 requests:** escalation rows raised in a calendar month divided by unique Support IDs whose request date falls in that month, ×100. This is an event ratio, not a share of cases escalated. February is not comparable because logging began in March.
+- **Escalations per 100 requests:** escalation rows raised in a calendar month divided by unique normalized, deduplicated Support IDs whose request date falls in that month, ×100. This is an event ratio, not a share of cases escalated. February is not comparable because logging began in March.
 - **Payout events:** unique Finance IDs with `Refund Done` grouped by `Processed On` month; they are not the same intake cohort as Support requests.
 - **Handoff / end-to-end lag:** calendar days from Support Request Date to Finance Received On / Processed On among matched cases with usable dates. Missing handoffs and unpaid cases are excluded from means.
 - **Ageing:** calendar days from recorded date to the 30 June 2026 snapshot, never today's date.

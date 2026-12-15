@@ -165,7 +165,7 @@ def analyze(path=WORKBOOK):
     summary = {
         "support_rows":len(s), "finance_rows":len(f), "escalation_rows":len(e), "canonical_cases":len(c),
         "matched":int(((c.support_count>0)&(c.finance_count>0)).sum()), "support_only":int(((c.support_count>0)&(c.finance_count==0)).sum()), "finance_only":int(((c.support_count==0)&(c.finance_count>0)).sum()), "shadow_cases":int(((c.support_count==0)&(c.finance_count==0)).sum()),
-        "closed_without_completed_payout":int(c.closed_unpaid.sum()), "pending_payout":int((c.finance_status=="pending payout").sum()), "open_escalations":int((e.Status.map(norm_text)=="open").sum()),
+        "closed_without_completed_payout":int(c.closed_unpaid.sum()), "closed_pending_overlap":int((c.closed_unpaid & (c.finance_status=="pending payout")).sum()), "pending_payout":int((c.finance_status=="pending payout").sum()), "open_escalations":int((e.Status.map(norm_text)=="open").sum()),
         "duplicate_support_ids":int((s.groupby("id").size()>1).sum()), "duplicate_finance_ids":int((f.groupby("id").size()>1).sum()), "exact_duplicate_support_rows":int(raw["Support_Tracker"].duplicated().sum()), "exact_duplicate_finance_rows":int(raw["Finance_Tracker"].duplicated().sum()),
         "malformed_support_ids":int(s.id.isna().sum()), "malformed_finance_ids":int(f.id.isna().sum()), "malformed_escalation_ids":int(e.id.isna().sum()),
         "agent_disagreements":int(c.agent_disagreement.sum()), "route_disagreements":int(c.route_disagreement.sum()),

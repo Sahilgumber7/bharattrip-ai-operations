@@ -53,9 +53,9 @@ def build(dest=DEST):
         for x,v in zip(cols,values):line(c,x,y,v,9.4,r.month=="2026-06")
         y-=22
     y-=4
-    y=para(c,42,y,"* Unique Support IDs by request month. ** Unique completed Finance IDs by processed month. February escalation logging had not begun; its zero is not comparable. These are event-month counts, not cohort conversion.",510,8.8,12,GREY)-18
+    y=para(c,42,y,"* Unique normalized, deduplicated Support IDs by request month. ** Unique completed Finance IDs by processed month. February escalation logging had not begun; its zero is not comparable. These are event-month counts, not cohort conversion.",510,8.8,12,GREY)-18
     y=section(c,y,"What the pattern suggests")
-    y=bullet(c,y,"1  Tracker divergence",f"{s['support_only']} Support-only and {s['finance_only']} Finance-only references; {s['closed_without_completed_payout']} Support-closed cases lack a completed Finance payout (overlapping groups).")
+    y=bullet(c,y,"1  Tracker divergence",f"{s['support_only']} Support-only and {s['finance_only']} Finance-only references; {s['closed_without_completed_payout']} Support-closed cases lack a completed Finance payout. Of the latter, {s['closed_pending_overlap']} are also Pending Payout; categories overlap.")
     y=bullet(c,y,"2  Payout status gap",f"{s['pending_payout']} cases are marked Pending Payout at the snapshot; median age is {s['pending_age_median_days']:.0f} days, maximum 26 days. June completed payout events are {june.payouts_done} vs {may.payouts_done} in May.")
     y=bullet(c,y,"3  Shadow intake",f"{s['shadow_cases']} valid RF references occur only in Escalations. {s['malformed_escalation_ids']} escalation rows have no linkable RF, so true shadow demand may be larger.")
     y=bullet(c,y,"4  Status and amount ambiguity","A Support 'Closed' label is not proof of settlement. Duplicate Support rows disagree on requested amounts for 10 IDs; quoted amounts need source review.")
