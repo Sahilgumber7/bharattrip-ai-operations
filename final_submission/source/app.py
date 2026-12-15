@@ -31,7 +31,7 @@ def filters(df):
 if view==views[0]:
     st.subheader("Observed workload and exceptions")
     for col,label,key in zip(st.columns(6),["Canonical cases","Pending payout","Support only","Finance only","Closed, unpaid","Open escalations"],["canonical_cases","pending_payout","support_only","finance_only","closed_without_completed_payout","open_escalations"]):col.metric(label,summary[key])
-    st.caption("Canonical cases include escalation-only references. Closed, unpaid overlaps other categories; tiles are not additive.")
+    st.caption(f"Canonical cases include escalation-only references. Of {summary['closed_without_completed_payout']} Support-closed/unpaid cases, {summary['closed_pending_overlap']} are also Pending Payout; tiles are not additive.")
     a,b=st.columns(2)
     with a:st.markdown("**Escalations per 100 Support requests**");st.line_chart(monthly.set_index("month")["escalations_per_100"])
     with b:st.markdown("**Intake vs completed payout events**");st.line_chart(monthly.set_index("month")[["requests","payouts_done"]])

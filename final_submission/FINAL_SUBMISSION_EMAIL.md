@@ -2,9 +2,9 @@
 
 Dear TravClan team,
 
-I submitted my assessment on 10 November 2026. After receiving your new assessment email, I revisited the work and substantially strengthened it. The updated version adds reproducible reconciliation, an explainable refund action queue, safer agent communications and a clearer operating model.
+I submitted my assessment on 10 November 2026. After receiving your new assessment email, I revisited the work, re-audited the dataset and substantially strengthened the submission. The updated version improves reproducibility, explainability, operational safety and usability.
 
-Attached are the three-page write-up, runnable prototype ZIP and prompt history. The updated repository branch is here: https://github.com/Sahilgumber7/bharattrip-ai-operations/tree/upgraded-submission-dec-2026. The prototype runs locally with `pip install -r requirements.txt` followed by `streamlit run app.py`.
+I’ve attached only the updated three-page PDF, runnable prototype ZIP and prompt history. The updated repository branch is https://github.com/Sahilgumber7/bharattrip-ai-operations/tree/upgraded-submission-dec-2026. A read-only live demo is available at https://sahilgumber7.github.io/bharattrip-ai-operations/. The full Streamlit prototype also runs locally with `pip install -r requirements.txt` followed by `streamlit run app.py`.
 
 I remain strongly interested in the AI Operations Associate role and would welcome the chance to discuss the approach.
 

@@ -6,12 +6,14 @@
 
 | Check | Exact command | Result |
 |---|---|---|
-| Unit, workbook integration, malformed/duplicate fixture and seven-view Streamlit smoke tests | `python -m pytest -q` | **6 passed in 38.11s** (final source run). |
+| Unit, workbook integration, malformed/duplicate fixture and seven-view Streamlit smoke tests | `python -m pytest -q` | **6 passed in 31.67s** (latest source run). |
 | Metric export | `python analyze.py` | Completed; wrote `analysis_outputs/` CSV, JSON and trace. |
 | PDF generation | `python make_pdf.py` | Completed; generated updated PDF. |
 | PDF page count | PyMuPDF / pypdf page read | **3 pages**. |
 | PDF visual inspection | Rendered all pages to `final_submission/pdf_review/page_*.png` and viewed each image | Readable, no clipped content or overflow. |
 | Browser capture | Local Streamlit + headless Chromium/Playwright | Captured five app views in `final_submission/screenshots/`. |
+| Static browser demo | `python build_live_demo.py` then `python verify_live_demo.py` | 759 cases generated; **7 core browser assertions passed, 0 page errors** in a fresh Chromium context. |
+| Public reviewer journey | Fresh Chromium context with no signed-in session | GitHub Pages loaded and RF-1098 investigation worked; branch, PDF, ZIP, prompt history and screenshot URLs each returned HTTP 200 without authentication. |
 | Repository branch | `git ls-remote origin refs/heads/upgraded-submission-dec-2026` and HTTP GET of branch URL | Remote branch exists; GitHub URL returned HTTP 200. |
 | Portable ZIP smoke test | Extract ZIP to a temporary directory, run `python -m pytest -q` inside extracted `source/` | **6 passed** on clean extraction; ZIP integrity check returned no error. |
 
@@ -26,6 +28,7 @@
 | Escalation-only RF cases | 10 | Neither Support nor Finance. |
 | Unlinked escalation rows | 19 | No valid RF reference; not assigned invented IDs. |
 | Support Closed without Finance Refund Done | 87 | Overlaps Support-only and pending categories. |
+| Closed/unpaid also Pending Payout | 12 | Intersection of the 87 closed/unpaid and 58 pending; do not add categories. |
 | Pending payout / open escalation rows | 58 / 85 | At snapshot. |
 | Support duplicate IDs / exact duplicate rows | 22 / 12 | Duplicate normalized IDs / whole identical rows. |
 | Finance duplicate IDs / exact duplicate rows | 9 / 0 | Revised suffix normalized to same ID. |
@@ -62,4 +65,8 @@ The 50 completed amount gaps in the selected representative rows are arithmetica
 
 No live bank settlement, message-delivery, policy, SLA or role-authority logs were supplied. The app is read-only and locally runnable. Scores order human review and are not claims of causality or authorization to move money. The status-update breach metric has no baseline; the proposed pilot must instrument it first.
 
-**Deployment:** The repository has a `vercel.json` for the old static HTML view, but no established Streamlit deployment configuration. No hosted app is claimed or linked. The verified GitHub branch and runnable ZIP are the prototype deliverables.
+**Deployment:** Streamlit Community Cloud required account sign-in, and the Vercel CLI reported logged out. The old temporary Vercel URL serves the prior HTML. A read-only static mirror of the updated analysis was published through GitHub Pages at `https://sahilgumber7.github.io/bharattrip-ai-operations/`; it does not run Streamlit. The full Streamlit app remains runnable from the ZIP and branch.
+
+## Safety audit
+
+The final source and ZIP were scanned for `.env` files, private-key filenames, token/credential filenames, Python caches, common credential formats and absolute personal filesystem paths; no matches were found. The Streamlit app has only two CSV download buttons and no operation that writes to a tracker, sends a message or initiates a payout. The static mirror reads a generated JSON snapshot and likewise has no backend or mutable operations. This is a source/package inspection, not a security certification.

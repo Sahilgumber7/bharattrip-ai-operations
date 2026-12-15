@@ -12,3 +12,4 @@
 | Operating model | Automatic payments at INR 25,000 | Human-controlled payout and policy exceptions; proposed handoff/update timers require approval |
 | Executive brief | Three-page static write-up | Regenerated three-page PDF from analysis function, rendered and visually inspected |
 | Verification | Limited checks | Unit, workbook integration, all-view smoke test; exact results and screenshots |
+| Reviewer access | Temporary old HTML URL | Read-only static mirror of the same reconciled snapshot prepared for a stable public host; local Streamlit remains the source prototype |

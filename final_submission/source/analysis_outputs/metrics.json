@@ -8,6 +8,7 @@
   "finance_only": 16,
   "shadow_cases": 10,
   "closed_without_completed_payout": 87,
+  "closed_pending_overlap": 12,
   "pending_payout": 58,
   "open_escalations": 85,
   "duplicate_support_ids": 22,
