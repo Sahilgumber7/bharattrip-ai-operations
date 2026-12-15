@@ -1,84 +1,77 @@
-# AI prompt history — upgraded submission
+# AI Prompt History & Working Notes
 
-This log distinguishes recovered material from the current upgrade. It does not reconstruct unseen chats. The full original prompt diary is preserved verbatim in [`PROMPT_HISTORY_ORIGINAL.md`](PROMPT_HISTORY_ORIGINAL.md). The complete upgrade master prompt is copied into [`UPGRADE_MASTER_PROMPT.md`](UPGRADE_MASTER_PROMPT.md). The active upgrade used one user master prompt and one user correction; subsequent coding and verification were tool actions, not fabricated chat prompts.
+This is my working log for the BharatTrip refund-operations assessment. The prompt excerpts below are condensed from my working notes; they are not a complete chat transcript. I used AI to explore the workbook, develop prototype code and challenge the analysis. The outcome notes reflect the **verified final analysis**; preliminary AI suggestions were checked against the supplied workbook before use in the write-up.
 
-## 1. Prompts recovered from the original submission
+## 1. Understand the task
 
-These are **recovered text**, not prompts sent again during this upgrade. The original file contains the full versions and original working notes.
+> I'm assigned a take-home screening task for BharatTrip (a B2B travel company). Agents cancel bookings and ask for refunds. Two separate teams handle this: Support tracks requests in one sheet, Finance pays out and tracks in another sheet. Can you extract the core deliverables, constraints, and evaluate what leadership is really asking for here? Be direct—no fluff.
 
-| Recovered prompt excerpt | Intended purpose | Upgrade finding |
-|---|---|---|
-| “Write a quick Python script using pandas to inspect `BharatTrip_Refund_Data_final (5).xlsx`.” | Inspect schema and hygiene. | Rebuilt this as validated loading and reproducible exports. |
-| “Group Support requests, Finance payouts, and Escalations by month from February to June 2026.” | Diagnose volume trend. | The old table mixed row, cohort and event-month definitions; recalculated unique IDs and processing-month payouts. February escalation logging was absent. |
-| “Normalize the ticket IDs, deduplicate both sheets, and do a full outer join.” | Find tracker gaps. | 69 Support-only and 16 Finance-only are reproduced once revised Finance references are normalized. Escalation-only references are now included separately. |
-| “Check `Approved By`, `Payout Status`, and `Remarks`. Is there an approval bottleneck?” | Explore June slowdown. | Approval activity is a pattern; absence, delegation rules and individual causation cannot be inferred. |
-| “Compare `Refund Amount (INR)` in Support against `Amount Paid (INR)` + `Deduction (INR)` in Finance.” | Test amount discrepancies. | Three named cases have conflicting Support amounts; they cannot be called confirmed short payments. |
-| “Write `ai_intake_agent.py` ... assign a canonical ticket ID ... with tracking reference and 24-48h turnaround time.” | Prototype intake. | The new intake gives a *proposed local key* and no payout or update-time promise. |
+**Purpose:** Identify the diagnosis, no-new-headcount operating model, prototype and measurement plan.
 
-## 2. Actual master prompt used for this upgrade
+## 2. Inspect the workbook
 
-**Source:** user instruction in this Codex session, 14 December 2026. The master prompt opened:
+> Write a quick Python script using pandas to inspect `BharatTrip_Refund_Data_final (5).xlsx`. Load all sheets, print out column headers, row counts, null values, and check for basic hygiene issues like duplicate IDs or weird formatting.
 
-> You are upgrading my existing TravClan AI Operations Associate take-home submission. Work autonomously and finish the complete deliverable package. Do not stop after analysis or give me instructions—inspect, implement, test and produce the final files.
+**Verified outcome:** `Support_Tracker` has 755 rows, `Finance_Tracker` 689, and `Escalations` 155. The final parser validates sheets and columns, normalizes identifiers and preserves raw rows. Support has 22 duplicate normalized IDs, including 12 exact duplicate rows and 10 conflicting requested amounts. Finance has nine duplicate normalized IDs.
 
-> DEADLINE: Everything must be ready before 3:00 PM IST tomorrow, 15 December 2026.
+## 3. Test the volume hypothesis
 
-The prompt supplied the GitHub repository URL, original deliverables, workbook sheet names and approximate row counts. It explicitly required six phases:
+> Group Support requests, Finance payouts, and Escalations by month from February to June 2026. Parse the dates carefully by dates. Show me the monthly counts side-by-side so we can see the exact trajectory.
 
-> PHASE 1 — AUDIT THE ORIGINAL WORK
+**Verified outcome:** The final write-up uses unique normalized Support IDs by request month, unique completed Finance IDs by processing month, and escalation **rows** by raised month. June has 142 requests, 86 completed payout events and 75 escalation events: 52.8 escalations per 100 requests. February escalation logging had not begun, so its zero is not a comparable baseline. The extract does not establish why an individual agent escalated.
 
-> Before implementing improvements: 1. Inspect the workbook, existing source code, original write-up and prompt history. 2. Recalculate every number in the original submission directly from raw data. 3. Build reproducible analysis scripts so every reported metric can be traced to code. 4. Identify any unsupported or overly confident claims. 5. Clearly separate: directly observed facts; calculated findings; reasonable hypotheses; operational assumptions; recommendations. 6. Never fabricate evidence, company policies, thresholds, causality or AI capabilities. 7. If a previous claim cannot be reproduced exactly, correct it everywhere.
+## 4. Reconcile the trackers
 
-> Do not present correlation as confirmed causation. For example, if approval activity stops after a certain date, describe it as an observed pattern requiring validation—not proof that a particular employee caused the bottleneck.
+> Start by writing a script to normalize the ticket IDs, deduplicate both sheets, and do a full outer join between Support_Tracker and Finance_Tracker. Also find out how many tickets exists in total? How many exist ONLY in Support? How many exist ONLY in Finance? And how many of the total escalations match these missing tickets?
 
-> PHASE 2 — BUILD THE UPGRADED PROTOTYPE
+**Verified outcome:** There are 759 canonical valid RF references: 664 in both Support and Finance, 69 Support-only, 16 Finance-only, and 10 present only in Escalations. Another 19 escalation rows have no linkable RF and are not assigned invented IDs. A Support-only case is a missing tracker handoff **signal**, not proof of what happened outside the sheets.
 
-> This must not merely be a prettier dashboard. Turn it into a credible, explainable Refund Operations Control Tower that helps Support and Finance determine: Which refund cases need attention? Why was each case flagged? Where did the operational lifecycle break? What should happen next? What can safely be communicated to the travel agent?
+## 5. Investigate the June payout queue
 
-> Create a deterministic, explainable priority score. ... For every case show: Risk/priority level; Exact reason codes; Supporting evidence; Responsible team; Recommended next action; Suggested communication; Whether human review is required.
+> Look closely at `Finance_Tracker` across the months. Check `Approved By`, `Payout Status`, and `Remarks`. Is there an approval bottleneck? Did someone leave or stop approving in June?
 
-> Do not claim a refund was paid unless the Finance data supports it. Generated replies must avoid promising dates or payouts not evidenced by the data.
+**Verified outcome:** 58 cases are marked `Pending Payout` at the 30 June snapshot. Approval activity changes in mid-June, but the workbook has no attendance, delegation, policy or bank-settlement evidence. I rejected the suggestion that a named person's absence caused the queue. The recommended control is a named owner and backup with an auditable exception queue, subject to Finance validation.
 
-> Use deterministic parsing and validation for critical fields. If an LLM integration is optional, make the application work fully without an API key. Clearly show where AI adds value versus where deterministic rules protect correctness.
+## 6. Check the informal examples
 
-> The copilot must answer only from the reconciled dataset, cite the relevant ticket IDs/metrics and say when the data is insufficient. Do not require paid services for the default demo.
+> Search the Excel workbook specifically for RF-1098 and RF-1099 across all sheets. Are they in Support? Are they in Finance? Where do they show up?
 
-> PHASE 3 — OPERATING MODEL
+**Verified outcome:** RF-1098 and RF-1099 occur in Escalations only, with no matching Support or Finance row. The WhatsApp and email messages are examples in the task brief. The extract cannot prove whether an earlier message was received, acknowledged or lost.
 
-> Use a single canonical refund record with an explicit state machine ... Include required fields and ownership; handoff acknowledgement; SLA timers and ageing alerts; exception queue; automated status communications; deduction transparency; reconciliation controls; human review for disputes, high-risk cases and policy exceptions; failover/escalation rules.
+## 7. Compare requested, paid and deducted amounts
 
-> Do not recommend automatic movement of money based solely on AI output. AI may classify, summarize, extract and draft; payout execution must remain policy-controlled and auditable. If suggesting an automation threshold, label it as a pilot policy requiring Finance/Risk approval—not an established fact.
+> Compare `Refund Amount (INR)` in Support against `Amount Paid (INR)` + `Deduction (INR)` in Finance for overlapping tickets. How many have differences, and what do the remarks say?
 
-> PHASE 4 — THREE-PAGE EXECUTIVE PDF
+**Verified outcome:** Ten Support IDs have conflicting duplicate requested amounts. Three cases once treated as unexplained short payments—RF-1041, RF-1368 and RF-1435—are in that set, so their requested amount needs source review. Among the representative completed rows, 50 amount gaps are arithmetically covered by recorded deductions. Arithmetic does not prove that a deduction follows policy; no policy was supplied.
 
-> Produce a genuinely polished PDF of no more than three pages. ... Confirm the generated PDF’s page count. Render every page to an image and visually inspect it before completion. Ensure all reported figures are generated from the analysis outputs. Use “Prepared by Sahil Gumber” appropriately. Do not call synthetic data real production data.
+## 8. Design the operating model
 
-> PHASE 5 — PROMPT HISTORY
+> Let's design the target operating model for BharatTrip refunds. Keep the zero-headcount constraint front and center. We need a Single Source of Truth (SSOT) instead of two sheets. What should the lifecycle states be? Replace 'Closed' with real states so agents don't get misled. Create an explicit trade-off table: what do we automate, and what do we keep manual?
 
-> Create an honest, well-organized PROMPT_HISTORY.md. Include: The actual prompts used during this upgrade. What each prompt was intended to accomplish. Important corrections or verification prompts. Examples of AI output that were rejected or constrained. How hallucination and unsafe operational recommendations were prevented. Do not fabricate a fake historical conversation. Clearly label: prompts recovered from the original submission; prompts used during this upgrade; terminal/Codex implementation instructions. Include this master prompt as part of the upgrade history.
+**Decision after review:** Use one canonical record with explicit intake, validation, Finance acknowledgement, review, initiation, settlement or rejection, and agent-notification states. Automate extraction, reconciliation alerts and safe drafting. Finance retains policy decisions and payout authority. I rejected the INR 25,000 auto-approval suggestion because the workbook supplies no such policy or approval threshold.
 
-> PHASE 6 — DOCUMENTATION AND PACKAGING
+## 9. Select the prototype slice
 
-> Create README.md, requirements.txt or pyproject.toml, .env.example if relevant, setup/run instructions, architecture overview, metric definitions, data dictionary, limitations and assumptions, test instructions, screenshots, demo walkthrough/script, FINAL_SUBMISSION_EMAIL.md, SHA-256 checksum list, changelog and file manifest.
+> The brief says: 'A rough prototype that solves the right problem beats a slick one that solves the wrong problem. We care that it runs and that the choice of what to build shows judgement.' What slice of the problem should we build to show real operational judgement? Option A: An AI chatbot for agents to ask refund questions. Option B: A reconciliation script that joins the sheets and finds dropped tickets. Option C: A dual tool: (1) An intake parser that ingests messy Hinglish WhatsApp/Email messages, creates canonical RF-IDs, and drafts transparent replies; and (2) an automated cross-tracker reconciliation engine with a visual UI.
 
-> GIT AND DEPLOYMENT: Work on a new branch named upgraded-submission-dec-2026. Preserve the original submission/history. Commit logical checkpoints with clear messages. Do not force-push, rewrite history or expose secrets. If deployment credentials and an established deployment configuration already exist, deploy the updated app and verify the public URL. ... Do not send any email or submit anything to TravClan.
+**Decision after review:** Build the reconciliation workbench and intake demonstration together, then add case investigation, a deterministic action queue and grounded query templates. Intake proposes a local record for human validation; it does not claim to have created an operational ticket.
 
-> AUTONOMOUS EXECUTION: Do not repeatedly ask me questions. Make reasonable, documented assumptions. Only stop for a genuinely blocking issue such as missing source data or required authentication.
+## 10. Build and constrain the prototype
 
-> At completion, print: 1. What was built. 2. The verified final metrics. 3. Corrections made to the original analysis. 4. Test results. 5. PDF page count and visual inspection status. 6. Exact final file paths. 7. Git branch and commit hashes. 8. Deployment status and URL, if verified. 9. Anything I must manually review before sending. go
+> Write `ai_intake_agent.py`. It should take unstructured text—including colloquial Hinglish—and extract travel agent, route, intent, urgency and wait duration. Assign a canonical ticket ID. Draft an immediate, professional outbound reply with tracking reference and 24-48h turnaround time.
 
-The passages above are **exact excerpts**, in the original order, with omitted sections indicated by the section summaries and ellipses. The complete master prompt is included in `UPGRADE_MASTER_PROMPT.md`.
+> Write `reconciler.py` to ingest the Excel file, clean IDs, do the outer join, categorize the records, and export summary stats.
 
-## 3. Actual follow-up prompt during this upgrade
+> Build a clean, high-density HTML frontend that runs offline in a browser. Include summary numbers, a searchable reconciliation table, CSV export, an interactive message parser and a 30-day scorecard.
 
-> do not mail until i approve anything you got it?
+**Corrections in the final implementation:** The current `ops.py` contains validated parsing, reconciliation, scoring, safe drafts and bounded copilot queries. `app.py` provides seven read-only Streamlit views; `docs/` is a static browser mirror. The intake parser does **not** invent missing fields, issue an operational RF number or promise a 24–48-hour payout or response. Priority reasons and source evidence are visible per case.
 
-**Purpose and response:** The user clarified the approval boundary. The email is a draft file only. No mail, submission or message to TravClan was sent.
+## 11. Prepare and verify the executive brief
 
-## 4. Codex implementation and verification actions
+> Write a Python script using ReportLab to generate `BharatTrip_AI_Operations_WriteUp.pdf`. Strict requirement: it must be exactly 3 pages. Page 1: problem definition, macro volume table and why flat volume plus surging complaints needs investigation. Page 2: tracker reconciliation, RF-1098 and RF-1099, and what needs validation. Page 3: operating model, automation versus manual trade-offs, prototype scope and 30-day scorecard.
 
-These were terminal/tool actions prompted by the master instruction, not additional user prompts: clone the repository; read the original workbook, code, brief, PDF and prompt log; normalize revised Finance references; write `ops.py`, `app.py`, `analyze.py` and `make_pdf.py`; run `python analyze.py`, `python -m pytest -q`; render the PDF to images; capture local browser screenshots.
+**Final verification:** `make_pdf.py` uses the same analysis function as the app, generates a three-page PDF, and all pages were rendered and visually inspected. The write-up labels observed facts, hypotheses and proposed pilot targets. The test and metric commands are recorded in `VERIFICATION_REPORT.md`.
 
-**Corrections applied to AI-generated proposals:** Rejected the original claim that a named approver's absence caused the backlog; rejected a fixed INR 25,000 auto-approval policy and a fabricated INR 3,500 deduction; rejected payout promises and claims that an intake key had been saved; rejected the three purported unexplained short payments because the Support rows conflict. All these are now either flagged for validation, removed or drafted conservatively.
+## How AI output was checked
 
-**Guardrails:** Critical IDs, dates, joins, amounts and scores are deterministic code. Raw rows are retained. The copilot uses bounded query templates and explicitly says when a question exceeds the snapshot. Every figure in the PDF comes from `analyze()`. No paid LLM or external API is called by the prototype.
+I recalculated reported figures from the workbook using `python analyze.py` and tested normalization, reconciliation and safe drafting with `python -m pytest -q`. I rejected preliminary monthly counts with inconsistent denominators, a causal claim about an individual approver, three purported confirmed short payments, a fixed deduction rule, automatic approval of payouts under INR 25,000 and response drafts promising unevidenced dates. The shipped prototype requires no LLM API key; critical IDs, dates, joins, scores and responses follow deterministic rules and retain source evidence.

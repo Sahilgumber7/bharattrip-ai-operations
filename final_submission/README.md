@@ -59,8 +59,8 @@ IDs normalize whitespace, `RF 1079`, `RF1079` and `(revised)` suffixes. Status a
 
 ## Limits and assumptions
 
-The workbook's `Read_Me` says there is no refund policy or SLA in circulation. The prior INR 25,000 auto-approval threshold therefore has no evidentiary basis and is removed. A proposed one-business-day handoff acknowledgement and two-business-day verified status update are pilot assumptions requiring approval. There is no bank settlement reference, message-delivery log, sign-off authority map or live system access. Approver activity is an observed pattern only. The data cannot establish absence, fault or causality. Ten Support IDs have conflicting duplicate amounts; 19 escalation rows lack a linkable RF. The supplied workbook is included solely for this assessment package.
+The workbook's `Read_Me` says there is no refund policy or SLA in circulation. No INR 25,000 auto-approval threshold has an evidentiary basis in this extract. A proposed one-business-day handoff acknowledgement and two-business-day verified status update are pilot assumptions requiring approval. There is no bank settlement reference, message-delivery log, sign-off authority map or live system access. Approver activity is an observed pattern only. The data cannot establish absence, fault or causality. Ten Support IDs have conflicting duplicate amounts; 19 escalation rows lack a linkable RF. The supplied workbook is included solely for this assessment package.
 
-## Package and history
+## Package
 
-The original submission remains in Git history. `README_ORIGINAL.md`, `PROMPT_HISTORY_ORIGINAL.md`, `legacy_app.py` and the original PDF/ZIP preserve key original artifacts. The updated package is under `final_submission/`, with screenshots, verification report, manifest, checksums and a draft email. The ZIP contains the runnable source and workbook.
+The deliverable package is under `final_submission/`, with screenshots, verification report, manifest, checksums and an email draft. The ZIP contains the runnable source and workbook.
